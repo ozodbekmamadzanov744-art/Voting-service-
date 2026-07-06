@@ -7,3 +7,4 @@ out/
 .idea
 .gitignore
 Voting service.iml
+*.class
