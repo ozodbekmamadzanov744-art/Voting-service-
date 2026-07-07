@@ -5,7 +5,9 @@ import data.VoteService;
 import model.Candidate;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class VoteServer extends BasicServer {
@@ -73,7 +75,21 @@ public class VoteServer extends BasicServer {
         renderTemplate(exchange, "thankyou.ftlh", model);
     }
 
-    private void votesGet(com.sun.net.httpserver.HttpExchange exchange) {
-        sendText(exchange, "OK");
+    private void votesGet(HttpExchange exchange) {
+        List<Candidate> sortedCandidates = new ArrayList<>(VoteService.getCandidates());
+        sortedCandidates.sort((c1, c2) -> Integer.compare(c2.getVotes(), c1.getVotes()));
+        int totalVotes = 0;
+        int maxVotes = 0;
+        for (Candidate c : sortedCandidates) {
+            totalVotes += c.getVotes();
+            if (c.getVotes() > maxVotes) {
+                maxVotes = c.getVotes();
+            }
+        }
+        Map<String, Object> model = new HashMap<>();
+        model.put("candidates", sortedCandidates);
+        model.put("totalVotes", totalVotes);
+        model.put("maxVotes", maxVotes);
+        renderTemplate(exchange, "votes.ftlh", model);
     }
 }
