@@ -195,6 +195,16 @@ public abstract class BasicServer {
         return query == null ? "" : query;
     }
 
+    protected Map<String, String> getCookies(HttpExchange exchange) {
+        String header = exchange.getRequestHeaders().getFirst("Cookie");
+        return Utils.parseUrlEncoded(header, ";\\s*");
+    }
+
+    protected void setCookie(HttpExchange exchange, String name, String value) {
+        String cookie = name + "=" + value + "; Path=/; Max-Age=" + (60 * 60 * 24 * 30);
+        exchange.getResponseHeaders().add("Set-Cookie", cookie);
+    }
+
     protected void redirect303(HttpExchange exchange, String path) {
         try {
             exchange.getResponseHeaders().add("Location", path);

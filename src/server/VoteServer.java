@@ -2,6 +2,7 @@ package server;
 
 import com.sun.net.httpserver.HttpExchange;
 import data.VoteService;
+import model.Candidate;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -27,12 +28,28 @@ public class VoteServer extends BasicServer {
         renderTemplate(exchange, "index.ftlh", model);
     }
 
-    private void voteGet(com.sun.net.httpserver.HttpExchange exchange) {
-        sendText(exchange, "OK");
+    private void voteGet(HttpExchange exchange) {
+        Map<String, String> params = Utils.parseUrlEncoded(getQueryParams(exchange), "&");
+        handleVote(exchange, params);
     }
 
-    private void votePost(com.sun.net.httpserver.HttpExchange exchange) {
-        sendText(exchange, "OK");
+    private void votePost(HttpExchange exchange) {
+        Map<String, String> params = Utils.parseUrlEncoded(getBody(exchange), "&");
+        handleVote(exchange, params);
+    }
+
+    private void handleVote(HttpExchange exchange, Map<String, String> params) {
+        int id = Utils.parseIntOrDefault(params.get("candidateId"), -1);
+        Candidate candidate = VoteService.findCandidateById(id);
+
+        if (candidate == null) {
+            redirect303(exchange, "/notfound");
+            return;
+        }
+
+        candidate.addVote();
+        setCookie(exchange, "votedCandidateId", String.valueOf(candidate.getId()));
+        redirect303(exchange, "/thankyou");
     }
 
     private void thankYouGet(com.sun.net.httpserver.HttpExchange exchange) {
