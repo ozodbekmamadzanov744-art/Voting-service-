@@ -52,8 +52,25 @@ public class VoteServer extends BasicServer {
         redirect303(exchange, "/thankyou");
     }
 
-    private void thankYouGet(com.sun.net.httpserver.HttpExchange exchange) {
-        sendText(exchange, "OK");
+    private void thankYouGet(HttpExchange exchange) {
+        Map<String, String> cookies = getCookies(exchange);
+        String votedCandidateIdStr = cookies.get("votedCandidateId");
+        int id = Utils.parseIntOrDefault(votedCandidateIdStr, -1);
+        Candidate candidate = VoteService.findCandidateById(id);
+        Map<String, Object> model = new HashMap<>();
+        if (candidate != null) {
+            int totalVotes = 0;
+            for (Candidate c : VoteService.getCandidates()) {
+                totalVotes += c.getVotes();
+            }
+            double percentage = 0.0;
+            if (totalVotes > 0) {
+                percentage = (candidate.getVotes() * 100.0) / totalVotes;
+            }
+            model.put("candidate", candidate);
+            model.put("percentage", percentage);
+        }
+        renderTemplate(exchange, "thankyou.ftlh", model);
     }
 
     private void votesGet(com.sun.net.httpserver.HttpExchange exchange) {
