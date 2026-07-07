@@ -1,6 +1,11 @@
 package server;
 
+import com.sun.net.httpserver.HttpExchange;
+import data.VoteService;
+
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 public class VoteServer extends BasicServer {
 
@@ -16,8 +21,10 @@ public class VoteServer extends BasicServer {
         registerGet("/votes", this::votesGet);
     }
 
-    private void indexGet(com.sun.net.httpserver.HttpExchange exchange) {
-        sendText(exchange, "OK");
+    private void indexGet(HttpExchange exchange) {
+        Map<String, Object> model = new HashMap<>();
+        model.put("candidates", VoteService.getCandidates());
+        renderTemplate(exchange, "index.ftlh", model);
     }
 
     private void voteGet(com.sun.net.httpserver.HttpExchange exchange) {
