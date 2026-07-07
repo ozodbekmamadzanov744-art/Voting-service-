@@ -22,6 +22,7 @@ public class VoteServer extends BasicServer {
 
         registerGet("/thankyou", this::thankYouGet);
         registerGet("/votes", this::votesGet);
+        registerGet("/notfound", this::notFoundGet);
     }
 
     private void indexGet(HttpExchange exchange) {
@@ -91,5 +92,9 @@ public class VoteServer extends BasicServer {
         model.put("totalVotes", totalVotes);
         model.put("maxVotes", maxVotes);
         renderTemplate(exchange, "votes.ftlh", model);
+    }
+
+    private void notFoundGet(HttpExchange exchange) {
+        renderTemplate(exchange, "notfound.ftlh", new HashMap<>());
     }
 }
